@@ -27573,6 +27573,11 @@ const CONVENTIONAL_NAMES = new Set([
   'main.cpp',
 ]);
 
+// nombres que deben tener exactamente estas mayúsculas para que sus herramientas los encuentren
+const CANONICAL_NAMES = new Map([
+  ['cmakelists.txt', 'CMakeLists.txt'],
+]);
+
 const PASCAL_CASE_EXTS = new Set(['.h', '.cpp']);
 
 const INCLUDE_SOURCE_EXTS = new Set(['.ino', '.h', '.hpp', '.c', '.cpp']);
@@ -27616,6 +27621,8 @@ function pascalCase(str) {
 }
 
 function normalizeName(filename) {
+  const canonical = CANONICAL_NAMES.get(filename.toLowerCase());
+  if (canonical) return canonical;
   if (CONVENTIONAL_NAMES.has(filename.toLowerCase())) return filename;
 
   const ext = path.extname(filename);
@@ -27628,7 +27635,8 @@ function normalizeName(filename) {
     const separator = ['.ino', '.pde'].includes(extLower) ? '_' : '-';
     fixedBase = slugify(base, separator) || 'archivo';
   }
-  const fixedExt = ext ? '.' + slugify(ext.slice(1)) : '';
+  // las extensiones usan '_' para no romper formatos como .kicad_pcb o .kicad_sch
+  const fixedExt = ext ? '.' + slugify(ext.slice(1), '_') : '';
   return fixedBase + fixedExt;
 }
 
